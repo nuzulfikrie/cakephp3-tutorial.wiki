@@ -132,3 +132,71 @@ class PostsTable extends Table
     }
 }
 ```
+
+## Behavior ,reusable code among model
+
+odel behaviors in CakePHP 3 are classes that provide reusable chunks of model logic. They can be attached to one or more models, and can listen for model events to execute custom logic at specific points in the model's lifecycle.
+
+Here are some examples of how you can use behaviors in CakePHP 3:
+
+-   Automatically setting timestamps on create and update operations:
+
+```
+class TimestampBehavior extends Behavior
+{
+    public function beforeSave(Event $event, EntityInterface $entity, ArrayObject $options)
+    {
+        if (!$entity->isNew()) {
+            $entity->modified = date('Y-m-d H:i:s');
+        } else {
+            $entity->created = date('Y-m-d H:i:s');
+        }
+        return true;
+    }
+}
+
+```
+
+-   Soft deleting records by setting a "deleted" flag field:
+
+```
+class SoftDeleteBehavior extends Behavior
+{
+    public function beforeDelete(Event $event, EntityInterface $entity, ArrayObject $options)
+    {
+        $entity->deleted = true;
+        return $this->_table->save($entity);
+    }
+}
+
+```
+
+-   Automatically hashing passwords before saving:
+
+```
+class HashPasswordBehavior extends Behavior
+{
+    public function beforeSave(Event $event, EntityInterface $entity, ArrayObject $options)
+    {
+        if (isset($entity->password)) {
+            $entity->password = (new DefaultPasswordHasher)->hash($entity->password);
+        }
+        return true;
+    }
+}
+
+```
+
+To attach a behavior to a model, use the `$behaviors` property in the model class:
+
+```
+class PostsTable extends Table
+{
+    public function initialize(array $config)
+    {
+        $this->addBehavior('Timestamp');
+        $this->addBehavior('SoftDelete');
+        $this->addBehavior('HashPassword');
+    }
+}
+```
