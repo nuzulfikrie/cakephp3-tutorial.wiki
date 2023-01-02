@@ -126,7 +126,7 @@ $routes->connect('/api/posts', ['controller' => 'Posts', 'action' => 'index'], [
 
 This will match the URL `/api/posts.json` and call the `index` action of the `Posts` controller. The controller action can then use the `_ext` request variable to determine the desired output format.
 
-### routing to external link
+## Routing to external link
 
 To create a route that redirects to an external URL, you can use the `$routes->redirect()` method with a fully qualified URL as the destination. For example:
 
@@ -155,3 +155,51 @@ Copy code$routes->connect('/external', ['controller' => 'Pages', 'action' => 'ex
 ```
 
 This will create a route that redirects all requests to `/external` to the URL `https://www.example.com/`.
+
+## Routing patterns and parameters
+
+You can use regular expressions to define constraints for route variables that match specific character patterns. For example, the following route will only match URLs with an `slug` parameter that consists of lowercase letters, digits, and hyphens:
+```
+$routes->connect(
+    '/posts/view/:id',
+    ['controller' => 'Posts', 'action' => 'view'],
+    ['pass' => ['id'], 'id' => '\d+']
+);
+
+```
+
+The `'id' => '\d+'` option specifies a regular expression constraint for the `id` parameter. The `\d+` pattern matches one or more digits.
+
+You can also use the `$routes->pattern()` method to define global constraints that apply to all route variables. For example:
+
+```
+Copy code$routes->pattern('id', '\d+');
+
+$routes->connect('/posts/view/:id', ['controller' => 'Posts', 'action' => 'view'], ['pass' => ['id']]);
+$routes->connect('/comments/view/:id', ['controller' => 'Comments', 'action' => 'view'], ['pass' => ['id']]);
+
+```
+
+In this example, the `id` parameter will be constrained to match one or more digits in both routes.
+```
+Copy code$routes->connect(
+    '/posts/view/:slug',
+    ['controller' => 'Posts', 'action' => 'view'],
+    ['pass' => ['slug'], 'slug' => '[a-z0-9-]+']
+);
+
+```
+
+The `'slug' => '[a-z0-9-]+'` option specifies a regular expression constraint for the `slug` parameter. The `[a-z0-9-]+` pattern matches one or more characters that are lowercase letters, digits, or hyphens.
+
+You can also use the `$routes->pattern()` method to define global constraints that apply to all route variables. For example:
+
+```
+Copy code$routes->pattern('slug', '[a-z0-9-]+');
+
+$routes->connect('/posts/view/:slug', ['controller' => 'Posts', 'action' => 'view'], ['pass' => ['slug']]);
+$routes->connect('/categories/view/:slug', ['controller' => 'Categories', 'action' => 'view'], ['pass' => ['slug']]);
+
+```
+
+In this example, the `slug` parameter will be constrained to match one or more lowercase letters, digits, or hyphens in both routes.
