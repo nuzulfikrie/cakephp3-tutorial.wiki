@@ -53,3 +53,105 @@ Copy code$routes->resources('Posts');
 | DELETE | /posts/:id | delete |
 
 That's it! You now know the basics of routing in CakePHP 3.
+
+## Routing advanced
+
+1.  Named routes:
+
+You can give your routes names using the `'_name'` option. This allows you to reference the route by name in your application, rather than by URL pattern.
+
+For example:
+
+```
+Copy code$routes->connect(
+    '/posts/view/:id',
+    ['controller' => 'Posts', 'action' => 'view'],
+    ['pass' => ['id'], '_name' => 'view_post']
+);
+
+```
+
+You can then generate URLs for this route using the `Url::build()` method:
+
+```
+Copy codeecho $this->Url->build('view_post', ['id' => 1]); // Outputs '/posts/view/1'
+
+```
+
+2.  Redirect routes:
+
+You can use the `$routes->redirect()` method to create a route that redirects to another URL. This is useful for creating permanent redirects (301) or temporary redirects (302).
+
+For example:
+
+```
+Copy code$routes->redirect('/old-url', '/new-url', ['status' => 301]);
+
+```
+
+This will redirect all requests to `/old-url` to `/new-url` with a status code of 301 (permanent redirect).
+
+3.  Route scoping:
+
+You can group routes together using route scoping. This allows you to apply common options and constraints to a group of routes.
+
+For example:
+
+```
+Copy code$routes->scope('/admin', function (RouteBuilder $builder) {
+    $builder->connect('/users', ['controller' => 'Users', 'action' => 'index']);
+    $builder->connect('/users/add', ['controller' => 'Users', 'action' => 'add']);
+    $builder->connect('/users/:id', ['controller' => 'Users', 'action' => 'view'], ['pass' => ['id']]);
+});
+
+```
+
+This will create the following routes:
+
+-   `/admin/users`
+-   `/admin/users/add`
+-   `/admin/users/:id`
+
+4.  Route extensions:
+
+You can use route extensions to match URLs with a specific file extension, such as `.json` or `.xml`. This is useful for creating API routes that return data in different formats.
+
+For example:
+
+```
+Copy code$routes->extensions(['json']);
+$routes->connect('/api/posts', ['controller' => 'Posts', 'action' => 'index'], ['_ext' => 'json']);
+
+```
+
+This will match the URL `/api/posts.json` and call the `index` action of the `Posts` controller. The controller action can then use the `_ext` request variable to determine the desired output format.
+
+### routing to external link
+
+To create a route that redirects to an external URL, you can use the `$routes->redirect()` method with a fully qualified URL as the destination. For example:
+
+```
+Copy code$routes->redirect('/external', 'https://www.example.com/', ['status' => 302]);
+
+```
+
+This will create a route that redirects all requests to `/external` to the URL `https://www.example.com/` with a status code of 302 (temporary redirect).
+
+Alternatively, you can create a controller action that simply redirects to the desired external URL. For example:
+
+```
+Copy codepublic function external()
+{
+    return $this->redirect('https://www.example.com/');
+}
+
+```
+
+Then, you can create a route that points to this action:
+
+```
+Copy code$routes->connect('/external', ['controller' => 'Pages', 'action' => 'external']);
+
+```
+
+This will create a route that redirects all requests to `/external` to the URL `https://www.example.com/`.
