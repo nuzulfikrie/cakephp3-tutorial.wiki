@@ -4,9 +4,7 @@ To perform raw SQL queries in CakePHP 3, you can use the `Connection` class and 
 
 For example, the following code will execute a SELECT query and return the results:
 
-```
 
-```
 
 ```
 $conn = ConnectionManager::get('default');
@@ -18,9 +16,7 @@ The `execute()` method returns a `StatementInterface` object, which provides met
 
 You can also use placeholders in your SQL queries to safely pass in values. For example:
 
-```
 
-```
 
 ```
 $conn = ConnectionManager::get('default');
@@ -41,9 +37,7 @@ To perform an UPDATE query using raw SQL in CakePHP 3, you can use the `Connecti
 
 For example, the following code will update a row in the `posts` table:
 
-```
 
-```
 
 ```
 $conn = ConnectionManager::get('default');
@@ -65,9 +59,7 @@ To perform a DELETE query using raw SQL in CakePHP 3, you can use the `Connectio
 
 For example, the following code will delete a row in the `posts` table:
 
-```
 
-```
 
 ```
 $conn = ConnectionManager::get('default');
